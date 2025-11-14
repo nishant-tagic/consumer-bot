@@ -1,5 +1,5 @@
-#FROM public.ecr.aws/lts/ubuntu:latest
-FROM 829324643700.dkr.ecr.ap-south-1.amazonaws.com/ubuntu:latest
+#FROM 829324643700.dkr.ecr.ap-south-1.amazonaws.com/ubuntu:latest
+FROM 829324643700.dkr.ecr.ap-south-1.amazonaws.com/node-20-slim
 
 WORKDIR /src
 
