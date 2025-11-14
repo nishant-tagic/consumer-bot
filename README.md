@@ -1,6 +1,6 @@
-# Bot Platform (Project PoC)
+# Servio Platform
 
-Production-ready NestJS platform with **Fastify**, **MongoDB**, and **Redis caching** - inspired by `tagic-bot` with modern scalability improvements.
+Production-ready NestJS platform with **Fastify**, **MongoDB**, and **Redis caching** - with modern scalability improvements.
 
 ## 🚀 Production Features
 
