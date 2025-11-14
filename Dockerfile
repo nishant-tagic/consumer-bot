@@ -1,7 +1,7 @@
-# Build stage
-FROM node:20-alpine AS builder
+#FROM public.ecr.aws/lts/ubuntu:latest
+FROM 829324643700.dkr.ecr.ap-south-1.amazonaws.com/ubuntu:latest
 
-WORKDIR /app
+WORKDIR /src
 
 # Copy package files
 COPY package*.json ./
@@ -9,48 +9,32 @@ COPY tsconfig*.json ./
 COPY nest-cli.json ./
 
 # Install dependencies
-RUN npm ci --only=production && \
-    npm ci
+RUN apt-get update
 
-# Copy source
-COPY src ./src
+RUN apt install curl -y
+RUN curl -sL https://deb.nodesource.com/setup_20.x | bash -
+
+RUN apt install nodejs -y
+RUN node -v
+
+# Copying rest of the application to app directory
+COPY . /src
+
+# Installing npm for DOCKER
+RUN npm install
+RUN npm install pm2 -g
 
 # Build application
 RUN npm run build
 
-# Production stage
-FROM node:20-alpine
-
-WORKDIR /app
-
-# Install dumb-init for proper signal handling
-RUN apk add --no-cache dumb-init
-
-# Create non-root user
-RUN addgroup -g 1001 -S nodejs && \
-    adduser -S nestjs -u 1001
-
-# Copy package files and install production dependencies only
-COPY package*.json ./
-RUN npm ci --only=production && \
-    npm cache clean --force
-
-# Copy built application from builder
-COPY --from=builder --chown=nestjs:nodejs /app/dist ./dist
-
-# Switch to non-root user
-USER nestjs
-
-# Expose port
 EXPOSE 3000
 
-# Health check
-HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-    CMD node -e "require('http').get('http://localhost:3000/healthz', (r) => {process.exit(r.statusCode === 200 ? 0 : 1)})"
+CMD ["pm2-runtime", "/src/ecosystem.config.js"]
 
-# Use dumb-init to handle signals properly
-ENTRYPOINT ["dumb-init", "--"]
-
-# Start application
-CMD ["node", "dist/main.js"]
+# pm2-logrotate setup
+RUN pm2 install pm2-logrotate
+#RUN pm2 set pm2-logrotate:compress true
+RUN pm2 set pm2-logrotate:retain 2
+# Expose port
+EXPOSE 3000
 
