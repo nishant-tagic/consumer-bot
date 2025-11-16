@@ -39,9 +39,9 @@ export class ConfigService {
     return this.config.getOrThrow<string>('database.mongoUri', { infer: true });
   }
 
-  get mongoReplicaSet(): string | undefined {
-    return this.config.get<string>('database.mongoReplicaSet', { infer: true });
-  }
+  // get mongoReplicaSet(): string | undefined {
+  //   return this.config.get<string>('database.mongoReplicaSet', { infer: true });
+  // }
 
   get rateLimitTtl(): number {
     return this.config.get<number>('security.rateLimitTtl', { infer: true }) ?? 60;

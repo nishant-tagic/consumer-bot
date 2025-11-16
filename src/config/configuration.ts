@@ -1,6 +1,6 @@
 export default () => ({
   app: {
-    name: process.env.APP_NAME ?? 'bot-platform',
+    name: process.env.APP_NAME ?? 'servio-platform',
     env: process.env.NODE_ENV ?? 'development',
     port: parseInt(process.env.PORT ?? '3000', 10),
     apiPrefix: process.env.API_GLOBAL_PREFIX ?? '/api',
@@ -8,7 +8,7 @@ export default () => ({
   },
   database: {
     mongoUri: process.env.MONGODB_URI ?? 'mongodb://localhost:27017/bot-platform',
-    mongoReplicaSet: process.env.MONGODB_REPLICA_SET,
+    // mongoReplicaSet: process.env.MONGODB_REPLICA_SET,
   },
   cache: {
     redisHost: process.env.REDIS_HOST, // Optional - will use in-memory cache if not set
