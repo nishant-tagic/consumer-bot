@@ -6,25 +6,21 @@ phases:
       #docker: 19
       nodejs: 20
     commands:
-      - rm -rf *
-      - rm -rf .e*
-      - rm -rf .g*
-      - rm -rf .p*
-      - ls -la
-      - $GIT_CLONE_URL
-      - ls
-      - cd spa-health-be
       - echo Installing source NPM dependecies...
       - npm install
   pre_build:
     commands:
-      - echo Logging in to Amazon ECR...
-      - aws --version
-      - aws ecr get-login-password --region $AWS_DEFAULT_REGION | docker login --username AWS --password-stdin $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com
-      - COMMIT_HASH=$(echo $CODEBUILD_RESOLVED_SOURCE_VERSION | cut -c 1-7)
-      - IMAGE_TAG=${COMMIT_HASH:=latest}
+      - echo Installing node_modules...
+      - chmod +x ./inject-params.sh
+      - ./inject-params.sh $PARAMS_VAR_PREFIX
   build:
     commands:
+      - echo Logging in to Amazon ECR...
+      - aws --version
+      - echo $REPOSITORY_BASE_URI
+      - aws ecr get-login-password --region ap-south-1 | docker login --username AWS --password-stdin $REPOSITORY_BASE_URI
+      - COMMIT_HASH=$(echo $CODEBUILD_RESOLVED_SOURCE_VERSION | cut -c 1-7)
+      - IMAGE_TAG=${COMMIT_HASH:=latest}
       - echo Build started on `date`
       - echo Building the Docker image...
       - ls
@@ -40,4 +36,4 @@ phases:
       - echo '[{"name":"'$IMAGE_DEFINATION_NAME'","imageUri":"%s"}]'
       - printf '[{"name":"'$IMAGE_DEFINATION_NAME'","imageUri":"%s"}]' $REPOSITORY_URI:$IMAGE_TAG > imagedefinitions.json
 artifacts:
-  files: spa-health-be/imagedefinitions.json
+  files: imagedefinitions.json
